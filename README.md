@@ -87,9 +87,10 @@ background.
 const transfer = await client.wallet.initiateTransfer({
   fromAddress: 12, // HD addressIndex, or a full "0x..." address
   toAddress: "0x2222222222222222222222222222222222222222",
-  amount: "1000000",
+  amount: "1.50", // whole units: 1.50 USDC
   chainType: "EVM",
   chainId: 8453,
+  tokenAddress: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", // omit it and you send ETH
 });
 
 // Poll until it settles...
@@ -105,6 +106,34 @@ while (final.status === "PENDING" || final.status === "PROCESSING") {
 
 If you want the old synchronous behavior, pass `waitForCompletion: true`. That holds the
 request open until the transaction settles and returns the final result.
+
+### Stellar and Bantu
+
+Set `chainType` to `"XLM"` (Stellar) or `"XBN"` (Bantu), and pick the network with `network`
+(`"MAINNET"` by default). There is no paymaster: the sending wallet pays every fee in XLM or XBN.
+
+```ts
+await client.wallet.initiateTransfer({
+  fromAddress: 1,
+  toAddress: "GAHMWPA2NBLMK6KJOGBYNU3ISEJNWDKQMILRZO2EJBPWGIKXLQT7S3SZ",
+  amount: "10",
+  chainType: "XLM",
+  network: "TESTNET",
+  tokenAddress: "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5", // CODE:ISSUER; omit to send XLM
+  memo: "1048576", // optional; exchanges often need one
+  memoType: "id",
+});
+```
+
+A new wallet needs funding before it can send, and a trustline before it can hold a token. Build
+the trustline with `@stellar/stellar-sdk`, then pass its base64 XDR to `signTransaction`:
+
+```ts
+await client.wallet.signTransaction({ chainType: "XLM", network: "TESTNET", addressIndex: 1, transaction: xdr });
+```
+
+The [Stellar and Bantu guide](https://docs.withconvexity.com/guides/wallet/stellar) covers minimum
+balances and trustlines.
 
 ### Tokenization outcomes
 

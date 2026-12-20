@@ -54,7 +54,7 @@ export class WalletResource extends APIResource {
   }
 
   /**
-   * Lists derived wallets for the business. Requires `wallet.hd.read`.
+   * Lists derived wallets for the business. Requires `wallet.hd.generate`.
    *
    * Note: unlike {@link getTransactionHistory}, the API does not return pagination
    * metadata for this endpoint — it always answers with a plain array sized by `limit`.
@@ -68,7 +68,7 @@ export class WalletResource extends APIResource {
     });
   }
 
-  /** Returns the number of derived wallets, optionally filtered by chain. Requires `wallet.hd.read`. */
+  /** Returns the number of derived wallets, optionally filtered by chain. Requires `wallet.hd.generate`. */
   async getWalletCount(params: GetWalletCountParams = {}, overrides: RequestOverrides = {}): Promise<WalletCount> {
     return this.client.request<WalletCount>({
       method: "GET",
@@ -78,7 +78,7 @@ export class WalletResource extends APIResource {
     });
   }
 
-  /** Reports whether HD wallets are enabled for the business. Requires `wallet.hd.read`. */
+  /** Reports whether HD wallets are enabled for the business. Requires `wallet.hd.generate`. */
   async getHdEnabled(overrides: RequestOverrides = {}): Promise<HdEnabledStatus> {
     return this.client.request<HdEnabledStatus>({
       method: "GET",
@@ -87,7 +87,7 @@ export class WalletResource extends APIResource {
     });
   }
 
-  /** Fetches a single wallet by its on-chain address. Requires `wallet.hd.read`. */
+  /** Fetches a single wallet by its on-chain address. Requires `wallet.hd.generate`. */
   async getWalletByAddress(
     address: string,
     params: GetWalletByAddressParams = {},
@@ -101,7 +101,7 @@ export class WalletResource extends APIResource {
     });
   }
 
-  /** Fetches a wallet by its HD `addressIndex`. Requires `wallet.hd.read`. */
+  /** Fetches a wallet by its HD `addressIndex`. Requires `wallet.hd.generate`. */
   async getWalletByAddressIndex(
     addressIndex: number,
     params: GetWalletByAddressIndexParams = {},
@@ -116,13 +116,12 @@ export class WalletResource extends APIResource {
   }
 
   /**
-   * Signs (and, where applicable, sponsors and submits) a transaction from a derived
-   * wallet. Requires `wallet.hd.sign`.
+   * Signs a transaction with a derived wallet and broadcasts it. Requires
+   * `wallet.transaction.total`. A paymaster pays the fee on EVM and Solana; on Stellar and Bantu
+   * the signing wallet pays it.
    *
-   * Returns a {@link SignedTransactionResult} for local-only signing (a non-EVM chain
-   * with `addressIndex` — nothing broadcast), or a {@link WalletTransaction} for a
-   * sponsored sign (async `PENDING` by default, or the settled result with
-   * `waitForCompletion: true`).
+   * Returns a `PENDING` {@link WalletTransaction} by default, or a
+   * {@link SignedTransactionResult} with `waitForCompletion: true`.
    */
   async signTransaction(
     params: SignTransactionParams,
@@ -138,7 +137,7 @@ export class WalletResource extends APIResource {
     });
   }
 
-  /** Deactivates a wallet so it is no longer used for new operations. Requires `wallet.hd.deactivate`. */
+  /** Deactivates a wallet so it is no longer used for new operations. Requires `wallet.hd.generate`. */
   async deactivateWallet(
     walletId: string,
     params: DeactivateWalletParams = {},
@@ -163,7 +162,8 @@ export class WalletResource extends APIResource {
 
   /**
    * Submits a token (or native) transfer from a derived wallet. Requires
-   * `wallet.transfer.create`.
+   * `wallet.transaction.total`. The sending wallet pays the fee for native coins, and for
+   * everything on Stellar and Bantu.
    *
    * On a `422` (transfer reverted after broadcast, `waitForCompletion: true` only), the
    * thrown {@link UnprocessableEntityError} still carries the failed transaction — read it
@@ -186,7 +186,7 @@ export class WalletResource extends APIResource {
 
   /**
    * Returns a paginated history of the business's transactions. Requires
-   * `wallet.transfer.read`.
+   * `wallet.hd.generate`.
    *
    * ```ts
    * const page = await client.wallet.getTransactionHistory({ status: "COMPLETED" });
@@ -215,7 +215,7 @@ export class WalletResource extends APIResource {
   /**
    * Fetches a single transaction record — the authoritative view of a transfer's outcome.
    * Poll this after an async `202` until `status` is `COMPLETED` or `FAILED`. Requires
-   * `wallet.transfer.read`.
+   * `wallet.hd.generate`.
    */
   async getTransaction(id: string, overrides: RequestOverrides = {}): Promise<WalletTransaction> {
     return this.client.request<WalletTransaction>({
@@ -225,7 +225,7 @@ export class WalletResource extends APIResource {
     });
   }
 
-  /** Returns the business's spendable USD balance, used to pay gas on mainnet transfers. Requires `wallet.balance.read`. */
+  /** Returns the business's spendable USD balance, used to pay gas on mainnet transfers. Requires `wallet.hd.generate`. */
   async getBalance(overrides: RequestOverrides = {}): Promise<WalletBalance> {
     return this.client.request<WalletBalance>({
       method: "GET",

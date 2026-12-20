@@ -19,13 +19,13 @@ export * from "./types.js";
  * The Blockchain Events (Indexer) service — subscribe to decoded on-chain events for a
  * contract and receive them at your webhook, signed with a per-subscription secret.
  *
- * Every operation requires a token bound to a project and business, and is gated on a
- * capability granted by your plan (e.g. `indexer.subscribe.evm`).
+ * Every operation requires a token bound to a project and business, and is gated on the
+ * `indexer.subscribe.evm` capability, whatever the network.
  */
 export class IndexerResource extends APIResource {
   /**
    * Creates a subscription that streams decoded events for a contract to your webhook.
-   * Requires the network's subscribe capability (e.g. `indexer.subscribe.evm`).
+   * Requires `indexer.subscribe.evm` on every network, including Solana.
    *
    * The response includes `signingSecret` only on creation — store it securely, it is
    * never shown again (see {@link rotateSigningSecret} if you lose it).
@@ -42,7 +42,7 @@ export class IndexerResource extends APIResource {
     });
   }
 
-  /** Lists the project's subscriptions. Requires `indexer.subscription.list`. */
+  /** Lists the project's subscriptions. Requires `indexer.subscribe.evm`. */
   async listSubscriptions(
     params: ListSubscriptionsParams = {},
     overrides: RequestOverrides = {},
@@ -60,7 +60,7 @@ export class IndexerResource extends APIResource {
     return fetchPage({ page: params.page, limit: params.limit });
   }
 
-  /** Fetches one subscription. Requires `indexer.subscription.read`. */
+  /** Fetches one subscription. Requires `indexer.subscribe.evm`. */
   async getSubscription(id: string, overrides: RequestOverrides = {}): Promise<IndexerSubscription> {
     return this.client.request<IndexerSubscription>({
       method: "GET",
@@ -69,7 +69,7 @@ export class IndexerResource extends APIResource {
     });
   }
 
-  /** Updates a subscription's webhook, events, or status. At least one field is required. Requires `indexer.subscription.update`. */
+  /** Updates a subscription's webhook, events, or status. At least one field is required. Requires `indexer.subscribe.evm`. */
   async updateSubscription(
     id: string,
     params: UpdateSubscriptionParams,
@@ -83,7 +83,7 @@ export class IndexerResource extends APIResource {
     });
   }
 
-  /** Soft-deletes a subscription (`status` becomes `"deleted"`; deliveries stop). Requires `indexer.subscription.delete`. */
+  /** Soft-deletes a subscription (`status` becomes `"deleted"`; deliveries stop). Requires `indexer.subscribe.evm`. */
   async deleteSubscription(id: string, overrides: RequestOverrides = {}): Promise<IndexerSubscription> {
     return this.client.request<IndexerSubscription>({
       method: "DELETE",
@@ -94,7 +94,7 @@ export class IndexerResource extends APIResource {
 
   /**
    * Generates a new signing secret and invalidates the old one. Requires
-   * `indexer.subscription.rotate_secret`. The response includes the new `signingSecret`
+   * `indexer.subscribe.evm`. The response includes the new `signingSecret`
    * once — store it immediately.
    */
   async rotateSigningSecret(
@@ -108,7 +108,7 @@ export class IndexerResource extends APIResource {
     });
   }
 
-  /** Returns the catalog of subscribable event keys. Requires `indexer.subscription.list`. */
+  /** Returns the catalog of subscribable event keys. Requires `indexer.subscribe.evm`. */
   async listEventCatalog(
     params: ListEventCatalogParams = {},
     overrides: RequestOverrides = {},

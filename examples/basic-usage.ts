@@ -19,9 +19,10 @@ async function main() {
   const transfer = await client.wallet.initiateTransfer({
     fromAddress: wallet.addressIndex,
     toAddress: "0x2222222222222222222222222222222222222222",
-    amount: "1000000",
+    amount: "1", // whole units: 1 USDC. The wallet must hold it first.
     chainType: "EVM",
-    chainId: 84532, // Base Sepolia — sponsored testnet transfer
+    chainId: 84532, // Base Sepolia
+    tokenAddress: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", // test USDC; omit it to send ETH
   });
   console.log(`Transfer ${transfer.id} is ${transfer.status}`);
 

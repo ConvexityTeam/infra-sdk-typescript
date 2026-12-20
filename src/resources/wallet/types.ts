@@ -3,7 +3,8 @@ import type { ChainType, Network, TransactionStatus } from "../../types.js";
 /** A derived HD wallet address. */
 export interface Wallet {
   id: string;
-  businessName: string;
+  /** Business the wallet belongs to. Absent when the business details can't be resolved. */
+  businessName?: string;
   address: string;
   chainType: ChainType;
   purpose: string;
@@ -29,11 +30,13 @@ export interface WalletTransaction {
   type: string;
   chainType: ChainType;
   network: Network;
-  chainId: number;
+  /** `null` on every chain type except EVM. */
+  chainId: number | null;
   signerType: string;
   fromAddress: string;
   addressIndex: number | null;
-  toAddress: string;
+  /** `null` for transactions you sign on Solana, Stellar, or Bantu. */
+  toAddress: string | null;
   amount: string | null;
   /** USD-equivalent value at execution time, when available. */
   valueUsd?: string;
@@ -43,6 +46,7 @@ export interface WalletTransaction {
   txHash: string | null;
   status: TransactionStatus;
   gasUsed: string | null;
+  /** Fee in the chain's smallest unit: wei, lamports, or stroops (Stellar and Bantu). */
   feeWei: string | null;
   explorerUrl?: string;
   explorerTxUrl?: string | null;
@@ -52,9 +56,18 @@ export interface WalletTransaction {
   updatedAt: string;
 }
 
-/** Result of a local-only sign (non-EVM chain, nothing broadcast) — always returned synchronously. */
+/** Result of `signTransaction` with `waitForCompletion: true`, once the transaction has settled. */
 export interface SignedTransactionResult {
-  signedTransaction: string;
+  signedTransaction: {
+    txHash: string;
+    /** EVM only. */
+    gasUsed?: string;
+    /** Fee in the chain's smallest unit: wei, lamports, or stroops (Stellar and Bantu). */
+    feeWei: string;
+    from: string;
+    /** The paymaster that paid the fee. Absent on Stellar and Bantu, where the signing wallet pays. */
+    relayer?: string;
+  };
 }
 
 export interface SupportedChain {
@@ -106,9 +119,10 @@ export interface GetWalletByAddressIndexParams {
   chainType?: ChainType;
 }
 
+/** An EVM contract call. */
 export interface SignTransactionRequest {
   to: string;
-  /** Native value in the chain's smallest unit. */
+  /** Must be `"0"` or omitted. To send native coins, use `initiateTransfer`. */
   value?: string;
   /** Calldata, hex-encoded. */
   data?: string;
@@ -116,12 +130,17 @@ export interface SignTransactionRequest {
 
 export interface SignTransactionParams {
   chainType: ChainType;
-  /** HD index of the signing wallet. */
+  /** HD index of the signing wallet. Required on Stellar and Bantu, which have no paymaster. */
   addressIndex?: number;
   /** Target chain id (e.g. `8453`). Required for EVM. */
   chainId?: number;
+  /** For Solana, Stellar, and Bantu. Defaults to `MAINNET`. EVM uses `chainId` instead. */
   network?: Network;
-  transaction: SignTransactionRequest;
+  /**
+   * EVM: the contract call. Solana: a base64-encoded legacy transaction. Stellar and Bantu: a base64
+   * transaction envelope (XDR) whose source is the signing wallet, which pays the fee.
+   */
+  transaction: SignTransactionRequest | string;
   /**
    * `true` = legacy synchronous mode: hold the request open for the relay outcome
    * instead of `202` + poll. Default `false`.
@@ -141,14 +160,25 @@ export interface InitiateTransferParams {
   /** Sending wallet — either its full on-chain address or its HD `addressIndex`. */
   fromAddress: string | number;
   toAddress: string;
-  /** Amount in the token's smallest unit (e.g. `"1000000"`). */
+  /** Amount in whole units, as a decimal string: `"150.00"` sends 150 USDC, not 0.00015. */
   amount: string;
   chainType: ChainType;
-  /** Target chain id. Use `84532` (Base Sepolia) for sponsored testnet transfers. Required for EVM. */
+  /** Target chain id, e.g. `84532` for Base Sepolia. Required for EVM. */
   chainId?: number;
+  /** For Solana, Stellar, and Bantu. Defaults to `MAINNET`. EVM uses `chainId` instead. */
   network?: Network;
-  /** ERC-20 token contract. Omit for a native transfer. */
+  /**
+   * ERC-20 contract, Solana mint, or `CODE:ISSUER` on Stellar and Bantu. If you omit it, the
+   * native coin is sent (ETH, BNB, SOL, XLM, XBN).
+   */
   tokenAddress?: string;
+  /**
+   * Stellar and Bantu only. Exchanges often need it to credit the right customer. Up to 28 bytes
+   * of text, or a whole number when `memoType` is `"id"`.
+   */
+  memo?: string;
+  /** Requires `memo`. Default `"text"`. */
+  memoType?: "text" | "id";
   /** Set `true` to transfer cNGN. Default `false`. */
   cNGN?: boolean;
   /**

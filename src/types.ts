@@ -4,10 +4,10 @@
  */
 export type LooseUnion<T extends string> = T | (string & Record<never, never>);
 
-/** Chain family used by the Wallet service's HD tree. */
-export type ChainType = "EVM" | "SOLANA";
+/** Chain family used by the Wallet service. `XLM` is Stellar, and `XBN` is Bantu. */
+export type ChainType = "EVM" | "SOLANA" | "XLM" | "XBN";
 
-/** `MAINNET` for real funds, `TESTNET` for sponsored/free test transfers. */
+/** `MAINNET` for real funds, `TESTNET` for test coins. */
 export type Network = "MAINNET" | "TESTNET";
 
 /** Lifecycle of an async Wallet transaction (transfer or sponsored sign). */
@@ -15,7 +15,7 @@ export type TransactionStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED
 
 /**
  * Chain identifier used by Tokenization and the Indexer (e.g. `"BASE"`, `"ETH"`). Distinct
- * from {@link ChainType}, which only distinguishes the EVM/Solana wallet-derivation family.
+ * from {@link ChainType}, the Wallet service's chain family.
  */
 export type Chain = LooseUnion<"ATC" | "BSC" | "ETH" | "BASE" | "POL" | "SOL" | "LISK">;
 
