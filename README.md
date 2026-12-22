@@ -288,7 +288,7 @@ const data = await client.request<{ enabled: boolean }>({
 ```ts
 new InfraClient({
   apiKey: string; // required — sk_live_... or sk_test_...
-  baseURL?: string; // default "https://api.withconvexity.com"
+  baseURL?: string; // default "https://gateway.cngn.exchange"
   scope?: string; // space-separated OAuth scopes; omit for full access
   timeoutMs?: number; // default 30000
   maxRetries?: number; // default 2

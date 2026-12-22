@@ -17,7 +17,7 @@ export type TransactionStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED
  * Chain identifier used by Tokenization and the Indexer (e.g. `"BASE"`, `"ETH"`). Distinct
  * from {@link ChainType}, the Wallet service's chain family.
  */
-export type Chain = LooseUnion<"ATC" | "BSC" | "ETH" | "BASE" | "POL" | "SOL" | "LISK">;
+export type Chain = LooseUnion<"ATC" | "BSC" | "ETH" | "BASE" | "POL" | "SOL">;
 
 /** Per-call overrides accepted by every SDK method. */
 export interface RequestOverrides {

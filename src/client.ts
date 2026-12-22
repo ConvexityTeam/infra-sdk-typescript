@@ -5,12 +5,12 @@ import { WalletResource } from "./resources/wallet/index.js";
 import { TokenizationResource } from "./resources/tokenization/index.js";
 import { IndexerResource } from "./resources/indexer/index.js";
 
-const DEFAULT_BASE_URL = "https://api.withconvexity.com";
+const DEFAULT_BASE_URL = "https://gateway.cngn.exchange";
 
 export interface InfraClientOptions {
   /** Your Convexity Infra project API key (`sk_live_...` or `sk_test_...`). Exchanged internally for a bearer token. */
   apiKey: string;
-  /** Overrides the API host. Defaults to `"https://api.withconvexity.com"`. */
+  /** Overrides the API host. Defaults to `"https://gateway.cngn.exchange"`. */
   baseURL?: string;
   /** Space-separated OAuth scopes to request for minted tokens. Omit for full access. */
   scope?: string;
